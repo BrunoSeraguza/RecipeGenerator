@@ -1,10 +1,12 @@
 using System.Globalization;
 using Microsoft.AspNetCore.Localization;
+using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.Extensions.Options;
 using MyRecipeBookGenerator.Api.Converter;
 using MyRecipeBookGenerator.Api.Filters;
 using MyRecipeBookGenerator.Application;
 using MyRecipeBookGenerator.Infrastructure;
+using MyRecipeBookGenerator.Infrastructure.Migrations;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -52,4 +54,13 @@ app.UseAuthorization();
 
 app.MapControllers();
 
+await ExecuteMigration();
+
 app.Run();
+
+
+async Task ExecuteMigration()
+{
+    await using var scope = app.Services.CreateAsyncScope();
+    await DataBaseMigration.ExecuteMigrate(scope.ServiceProvider);
+}
